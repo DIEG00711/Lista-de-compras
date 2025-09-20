@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Lista de Compras - Login</title>
+<style>
+:root{
+  --bg:#0f1724;
+  --card:#0b1220;
+  --muted:#94a3b8;
+  --accent-green:#4CAF50;
+  --accent-blue:#2196F3;
+  --accent-red:#f44336;
+  --accent-orange:#FF9800;
+  --glass: rgba(255,255,255,0.03);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:linear-gradient(180deg,#071023 0%, #0b1730 100%);color:#e6eef8}
+
+.center-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:100%;max-width:760px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;box-shadow:0 8px 30px rgba(2,6,23,0.6);overflow:hidden}
+
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid rgba(255,255,255,0.03)}
+header h1{font-size:20px;margin:0}
+header small{color:var(--muted)}
+
+.tabs{display:flex;gap:8px;padding:12px 22px;border-bottom:1px solid rgba(255,255,255,0.05)}
+.tab{padding:8px 14px;cursor:pointer;border-radius:8px;background:rgba(255,255,255,0.05);color:#e6eef8;font-weight:600;border:none}
+.tab.active{background:var(--accent-blue);}
+
+.tab-content{display:none;padding:22px}
+.tab-content.active{display:block}
+
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input[type="text"], input[type="password"], .input-row input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:var(--glass);color:inherit;font-size:15px}
+
+.input-row{display:flex;gap:8px}
+.input-row input{flex:1}
+
+.btn{display:inline-block;padding:10px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:600}
+.btn:active{transform:translateY(1px)}
+.btn-green{background:var(--accent-green);color:white}
+.btn-blue{background:var(--accent-blue);color:white}
+.btn-red{background:var(--accent-red);color:white}
+.btn-orange{background:var(--accent-orange);color:white}
+
+.list{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.0));padding:12px;border-radius:10px;min-height:280px;border:1px solid rgba(255,255,255,0.02)}
+
+ul.items{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+li.item{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:8px;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.02)}
+.item .left-item{display:flex;align-items:center;gap:12px}
+.checkbox{width:18px;height:18px;border-radius:4px;border:2px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;font-size:12px}
+.item p{margin:0;font-size:15px}
+.bought{opacity:0.6;text-decoration:line-through}
+
+
+li.comprado {
+  color: #4caf50;
+  text-decoration: line-through;
+  font-weight: bold;
+}
+
+
+li.item.selected {
+  border: 2px solid #4caf50;
+  background-color: rgba(76, 175, 80, 0.1);
+}
+
+.actions{display:flex;gap:8px;align-items:center}
+
+.login-overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(2,6,23,0.7), rgba(2,6,23,0.85));backdrop-filter:blur(4px);z-index:40}
+.login-card{width:100%;max-width:420px;background:#071428;padding:22px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+.login-card h2{margin:0 0 12px 0}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+
+footer{padding:12px 22px;border-top:1px solid rgba(255,255,255,0.02);display:flex;justify-content:flex-end}
+
+.history-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.history-item{padding:10px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03)}
+.history-item strong{color:var(--accent-green)}
+
+@media(max-width:720px){
+  .main{flex-direction:column}
+  .right{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="center-screen">
+<div class="card">
+<header>
+<div>
+<h1>Lista de Compras</h1>
+<small>Faça login para gerenciar sua lista</small>
+</div>
+<div id="userStatus"><small>Não autenticado</small></div>
+</header>
+
+<div class="tabs">
+<button class="tab active" onclick="showTab('compras')">Lista de Compras</button>
+<button class="tab" onclick="showTab('frequentes')">Produtos Frequentes</button>
+</div>
+
+<div id="tab-compras" class="tab-content active">
+<div class="main">
+<div class="left">
+<label for="itemInput">Digite o item:</label>
+<div class="input-row">
+<input id="itemInput" type="text" placeholder="Ex: Arroz 5kg" />
+<button id="addBtn" class="btn btn-green">Adicionar</button>
+</div>
+<div style="height:12px"></div>
+<div class="list">
+<ul id="itemsList" class="items"></ul>
+</div>
+</div>
+
+<div class="right">
+<h3>Status e Ações</h3>
+<div style="height:8px"></div>
+<p class="hint">Selecione um item para marcar como comprado, remover ou editar.</p>
+<div style="height:16px"></div>
+<div class="row">
+<button id="markBtn" class="btn btn-blue">Marcar como Comprado</button>
+<button id="removeBtn" class="btn btn-orange">Remover</button>
+<button id="logoutBtn" class="btn btn-red">Sair</button>
+</div>
+<div style="height:18px"></div>
+<div class="hint">Itens são salvos automaticamente no seu navegador (localStorage).</div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="tab-frequentes" class="tab-content">
+<h3>Produtos Frequentes</h3>
+<ul id="historyList" class="history-list"></ul>
+</div>
+
+<footer>
+<small>Usuário: <strong id="userLabel">—</strong></small>
+</footer>
+</div>
+</div>
+
+<div id="loginOverlay" class="login-overlay">
+<div class="login-card">
+<h2>Entrar</h2>
+<label>Usuário:</label>
+<input id="loginUser" type="text" autocomplete="username" />
+<label style="margin-top:8px">Senha:</label>
+<input id="loginPass" type="password" autocomplete="current-password" />
+<div style="height:12px"></div>
+<div style="display:flex;gap:8px;justify-content:flex-end">
+<button id="tryBtn" class="btn btn-green">Entrar</button>
+<button id="cancelBtn" class="btn" style="background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.03);">Fechar</button>
+</div>
+<p class="hint">Dica: use <strong>Diego</strong> / <strong>7777</strong></p>
+</div>
+</div>
+
+<script>
+const VALID_USER = 'Diego';
+const VALID_PASS = '7777';
+
+const overlay = document.getElementById('loginOverlay');
+const tryBtn = document.getElementById('tryBtn');
+const cancelBtn = document.getElementById('cancelBtn');
+const loginUser = document.getElementById('loginUser');
+const loginPass = document.getElementById('loginPass');
+const userStatus = document.getElementById('userStatus');
+const userLabel = document.getElementById('userLabel');
+
+const itemInput = document.getElementById('itemInput');
+const addBtn = document.getElementById('addBtn');
+const itemsList = document.getElementById('itemsList');
+const markBtn = document.getElementById('markBtn');
+const removeBtn = document.getElementById('removeBtn');
+const logoutBtn = document.getElementById('logoutBtn');
+
+const historyList = document.getElementById('historyList');
+
+let items = [];
+let history = [];
+let selectedIndex = null;
+let currentUser = null;
+
+function loadState(){
+  const raw = localStorage.getItem('lista_compras_items');
+  if(raw){ try{ items = JSON.parse(raw) }catch(e){ items = [] } }
+  const rawHistory = localStorage.getItem('lista_compras_history');
+  if(rawHistory){ try{ history = JSON.parse(rawHistory) }catch(e){ history = [] } }
+}
+
+function saveState(){
+  localStorage.setItem('lista_compras_items', JSON.stringify(items));
+  localStorage.setItem('lista_compras_history', JSON.stringify(history));
+}
+
+function render(){
+  itemsList.innerHTML = '';
+  items.forEach((it,i)=>{
+    const li = document.createElement('li');
+    li.className = 'item';
+    li.classList.toggle('comprado', it.bought);
+
+    const left = document.createElement('div');
+    left.className = 'left-item';
+
+    const box = document.createElement('div');
+    box.className = 'checkbox';
+    box.innerHTML = it.bought ? '✓' : '';
+    box.title = it.bought ? 'Comprado' : 'Não comprado';
+
+    const p = document.createElement('p');
+    p.textContent = it.text;
+
+    left.appendChild(box);
+    left.appendChild(p);
+    li.appendChild(left);
+
+    li.addEventListener('click', ()=>{
+      const prev = itemsList.querySelector('.selected');
+      if(prev) prev.classList.remove('selected');
+      li.classList.add('selected');
+      selectedIndex = i;
+    });
+
+    itemsList.appendChild(li);
+  });
+
+  historyList.innerHTML = '';
+  history.forEach(h=>{
+    const li = document.createElement('li');
+    li.className = 'history-item';
+    li.innerHTML = `${h.produto} — <strong>R$ ${h.valor.toFixed(2)}</strong>`;
+    historyList.appendChild(li);
+  });
+
+  userStatus.innerHTML = currentUser ? `<small>Logado como <strong>${currentUser}</strong></small>` : '<small>Não autenticado</small>';
+  userLabel.textContent = currentUser || '—';
+}
+
+function adicionarItem(){
+  const text = itemInput.value.trim();
+  if(!text) return;
+  items.push({text, bought:false});
+  itemInput.value = '';
+  saveState();
+  render();
+}
+
+function marcarComprado(){
+  if(selectedIndex === null){ alert('Selecione um item!'); return; }
+  const valor = prompt('Digite o valor pago neste produto:');
+  if(valor === null || isNaN(valor) || valor.trim()===""){ alert('Valor inválido'); return; }
+  items[selectedIndex].bought = true;
+  history.push({produto: items[selectedIndex].text, valor: parseFloat(valor)});
+  saveState();
+  render();
+}
+
+function removerItem(){
+  if(selectedIndex === null){ alert('Selecione um item!'); return; }
+  if(!confirm('Deseja realmente remover o item selecionado?')) return;
+  items.splice(selectedIndex,1);
+  selectedIndex = null;
+  saveState();
+  render();
+}
+
+function logout(){
+  currentUser = null;
+  selectedIndex = null;
+  overlay.style.display = 'flex';
+  loginUser.value='';
+  loginPass.value='';
+  render();
+}
+
+function tentarLogin(){
+  const u = loginUser.value.trim();
+  const p = loginPass.value;
+  if(u===VALID_USER && p===VALID_PASS){
+    currentUser = u;
+    overlay.style.display='none';
+    loadState();
+    render();
+  } else { alert('Usuário ou senha incorretos!'); }
+}
+
+addBtn.addEventListener('click', adicionarItem);
+itemInput.addEventListener('keydown', e=>{ if(e.key==='Enter') adicionarItem(); });
+markBtn.addEventListener('click', marcarComprado);
+removeBtn.addEventListener('click', removerItem);
+logoutBtn.addEventListener('click', logout);
+tryBtn.addEventListener('click', tentarLogin);
+cancelBtn.addEventListener('click', ()=>{ overlay.style.display='none' });
+[loginUser,loginPass].forEach(el=>el.addEventListener('keydown', e=>{ if(e.key==='Enter') tentarLogin(); }));
+
+function showTab(tab){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(tc=>tc.classList.remove('active'));
+  document.querySelector(`.tab[onclick="showTab('${tab}')"]`).classList.add('active');
+  document.getElementById(`tab-${tab}`).classList.add('active');
+}
+
+loadState();
+render();
+</script>
+</body>
+</html>
